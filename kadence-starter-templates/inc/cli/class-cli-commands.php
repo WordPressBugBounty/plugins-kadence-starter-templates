@@ -242,7 +242,6 @@ class CLI_Commands {
 		if ( empty( $args['key'] ) && 'live' === $env ) {
 			WP_CLI::log( 'No license key found.' );
 			WP_CLI::halt( 0 );
-			return;
 		}
 		if ( 'dev' === $env ) {
 			$args['env'] = 'dev';
@@ -274,14 +273,12 @@ class CLI_Commands {
 		if ( is_wp_error( $response ) ) {
 			WP_CLI::log( 'Failed to get import selection data: ' . $response->get_error_message() );
 			WP_CLI::halt( 0 );
-			return;
 		}
 		if ( $this->is_response_code_error( $response ) ) {
 			$response_code = (int) wp_remote_retrieve_response_code( $response );
 			if ( 501 === $response_code ) {
 				WP_CLI::log( 'Import selection data is not available for this license key.' );
 				WP_CLI::halt( 0 );
-				return;
 			} else {
 				$contents = wp_remote_retrieve_body( $response );
 				if ( ! empty( $contents ) ) {
@@ -290,7 +287,6 @@ class CLI_Commands {
 				$message  = isset( $contents['message'] ) ? $contents['message'] : 'Unknown Response Message';
 				WP_CLI::log( 'Failed to get import selection data, message: ' . $message );
 				WP_CLI::halt( 0 );
-				return;
 			}
 		}
 		// Get the CSS from our response.
@@ -300,13 +296,11 @@ class CLI_Commands {
 		if ( is_wp_error( $contents ) ) {
 			WP_CLI::log( 'Failed to get import selection data: ' . $contents->get_error_message() );
 			WP_CLI::halt( 0 );
-			return;
 		}
 		$this->import_selection_data = json_decode( $contents, true );
 		if ( empty( $this->import_selection_data['ai_data']['template'] ) ) {
 			WP_CLI::log( 'No import selection data found.' );
 			WP_CLI::halt( 0 );
-			return;
 		}
 		$this->import_key = $this->import_selection_data['ai_data']['template'];
 		$auth = null;

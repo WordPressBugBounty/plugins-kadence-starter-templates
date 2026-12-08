@@ -3,7 +3,7 @@ Contributors: britner
 Tags: templates, gutenberg
 Requires at least: 6.2
 Tested up to: 7.0
-Stable tag: 2.3.4
+Stable tag: 2.3.5
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -122,6 +122,10 @@ assist you with verification, CVE assignment, and notify the
 developers of this plugin.
 
 == Changelog ==
+= 2.3.5 =
+Release Date: 8th December 2026
+* Fix: Imported pages no longer break with "Select your layout" placeholders when Starter Templates by Brainstorm Force is also active.
+
 = 2.3.4 =
 Release Date: 12th August 2026
 * Security: Enhanced security on image processing REST API module.

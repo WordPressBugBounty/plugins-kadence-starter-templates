@@ -82,6 +82,58 @@ class Importer {
 
 
 	/**
+	 * Remove Starter Templates by Brainstorm Force's post content slashing from this import.
+	 *
+	 * That plugin hooks two filters our importer also runs and slashes the post data in both: its importer's
+	 * `pre_process_post` on `wxr_importer.pre_process.post`, and Astra_Sites::wp_slash_after_xml_import() on
+	 * `wp_import_post_data_processed`. Our importer slashes the data itself before saving, so block JSON was
+	 * saved over-escaped. The importer class was the global Astra_WXR_Importer and is now a namespaced
+	 * ST_WXR_Importer, so callbacks are matched on each hook by their class's short name instead of by looking
+	 * up instances, which would also register those classes' other hooks.
+	 *
+	 * @since 2.3.5
+	 *
+	 * @return void
+	 */
+	private function remove_astra_sites_import_slashing() {
+		global $wp_filter;
+
+		$callbacks_to_remove = [
+			'wxr_importer.pre_process.post' => [
+				'method'  => 'pre_process_post',
+				'classes' => [ 'ST_WXR_Importer', 'Astra_WXR_Importer' ],
+			],
+			'wp_import_post_data_processed' => [
+				'method'  => 'wp_slash_after_xml_import',
+				'classes' => [ 'Astra_Sites' ],
+			],
+		];
+
+		foreach ( $callbacks_to_remove as $hook => $target ) {
+			if ( empty( $wp_filter[ $hook ] ) ) {
+				continue;
+			}
+
+			foreach ( $wp_filter[ $hook ]->callbacks as $priority => $callbacks ) {
+				foreach ( $callbacks as $callback ) {
+					$function = $callback['function'];
+
+					if ( ! is_array( $function ) || ! is_object( $function[0] ) || $target['method'] !== $function[1] ) {
+						continue;
+					}
+
+					$class      = get_class( $function[0] );
+					$short_name = substr( $class, (int) strrpos( '\\' . $class, '\\' ) );
+
+					if ( in_array( $short_name, $target['classes'], true ) ) {
+						remove_filter( $hook, $function, $priority );
+					}
+				}
+			}
+		}
+	}
+
+	/**
 	 * Include required files.
 	 */
 	private function include_required_files() {
@@ -155,6 +207,8 @@ class Importer {
 	/**
 	 * Import content from an WP XML file.
 	 *
+	 * @since 2.3.5 Also removes the post content slashing of current Starter Templates by Brainstorm Force versions.
+	 *
 	 * @param string $import_file_path Path to the import file.
 	 */
 	public function import_content( $import_file_path, $single_page = false, $page_meta = '', $elementor = false ) {
@@ -168,10 +222,7 @@ class Importer {
 		add_filter( 'wxr_importer.processed.term', array( $this, 'add_term_tracking' ), 10, 2 );
 		add_action( 'wxr_importer.processed.post', array( $this, 'add_post_tracking' ), 10, 5 );
 
-		if ( class_exists( 'Astra_WXR_Importer' ) ) {
-			$astra_site_instance = \Astra_WXR_Importer::instance();
-			remove_filter( 'wxr_importer.pre_process.post', array( $astra_site_instance, 'pre_process_post' ), 10 );
-		}
+		$this->remove_astra_sites_import_slashing();
 		if ( $single_page ) {
 			if ( ! $elementor ) {
 				// Set the importing author to the current user and Import images.

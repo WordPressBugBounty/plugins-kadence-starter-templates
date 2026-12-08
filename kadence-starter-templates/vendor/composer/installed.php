@@ -1,9 +1,9 @@
 <?php return array(
     'root' => array(
         'name' => 'kadencewp/kadence-starter-templates',
-        'pretty_version' => '2.3.4',
-        'version' => '2.3.4.0',
-        'reference' => '9a09a9a35654e8d4b89f64c6c98ec79ba6c398df',
+        'pretty_version' => '2.3.5',
+        'version' => '2.3.5.0',
+        'reference' => '91bcc93bc2df101b01a1fb84296f67380eb208ff',
         'type' => 'wordpress-plugin',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -38,9 +38,9 @@
             'dev_requirement' => false,
         ),
         'kadencewp/kadence-starter-templates' => array(
-            'pretty_version' => '2.3.4',
-            'version' => '2.3.4.0',
-            'reference' => '9a09a9a35654e8d4b89f64c6c98ec79ba6c398df',
+            'pretty_version' => '2.3.5',
+            'version' => '2.3.5.0',
+            'reference' => '91bcc93bc2df101b01a1fb84296f67380eb208ff',
             'type' => 'wordpress-plugin',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),
